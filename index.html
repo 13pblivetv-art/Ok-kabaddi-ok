@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Scoreboard Overlay</title>
+    <style>
+        body { margin: 0; padding: 0; width: 1920px; height: 1080px; overflow: hidden; background: transparent; font-family: 'Segoe UI', Arial, sans-serif; }
+        .main-wrapper { position: absolute; top: 40px; left: 40px; display: flex; flex-direction: column; align-items: center; }
+        
+        /* Swapping Container */
+        #main-ui { 
+            display: flex; 
+            align-items: center; 
+            background: rgba(15, 15, 15, 0.95); 
+            border-radius: 8px 8px 0 0; 
+            border-bottom: 3px solid #ffcc00; 
+            box-shadow: 0 10px 20px rgba(0,0,0,0.5);
+            transition: all 0.4s ease; /* Side swap animation */
+        }
+
+        .team-box { display: flex; align-items: center; }
+        .team-name { color: #fff; padding: 12px 25px; font-size: 24px; font-weight: bold; text-transform: uppercase; min-width: 180px; text-align: center; }
+        .score-box { color: #ffcc00; padding: 10px 20px; font-size: 38px; font-weight: 900; min-width: 70px; text-align: center; background: rgba(255,255,255,0.05); }
+        .vs-divider { background: #ffcc00; color: #000; padding: 10px 15px; font-weight: bold; font-size: 18px; }
+        .match-info { background: #007bff; color: white; padding: 6px 50px; font-size: 18px; font-weight: bold; border-radius: 0 0 12px 12px; margin-top: -1px; }
+    </style>
+</head>
+<body>
+    <div class="main-wrapper" id="full-overlay">
+        <div id="main-ui">
+            <div class="team-box">
+                <div class="team-name" id="dn1">TEAM 1</div>
+                <div class="score-box" id="ds1">0</div>
+            </div>
+            <div class="vs-divider">VS</div>
+            <div class="team-box">
+                <div class="score-box" id="ds2">0</div>
+                <div class="team-name" id="dn2">TEAM 2</div>
+            </div>
+        </div>
+        <div class="match-info" id="dmt">MATCH A</div>
+    </div>
+
+    <script>
+        function update() {
+            const data = JSON.parse(localStorage.getItem('scoreData'));
+            if (!data) return;
+
+            document.getElementById('dn1').innerText = data.name1;
+            document.getElementById('dn2').innerText = data.name2;
+            document.getElementById('ds1').innerText = data.score1;
+            document.getElementById('ds2').innerText = data.score2;
+            document.getElementById('dmt').innerText = data.matchType;
+            
+            // SIDE SWAP LOGIC (Opposite View)
+            const wrapper = document.getElementById('main-ui');
+            if (data.isOpposite === true) {
+                wrapper.style.flexDirection = "row-reverse"; // Team 2 Left, Team 1 Right
+            } else {
+                wrapper.style.flexDirection = "row"; // Normal View
+            }
+
+            document.getElementById('full-overlay').style.visibility = data.showScore ? "visible" : "hidden";
+        }
+        setInterval(update, 100); // Har 0.1 second mein check karega
+    </script>
+</body>
+</html>
